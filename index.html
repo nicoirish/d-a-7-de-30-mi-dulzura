@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>7 caminos, 7 vales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500;1,600&family=Quicksand:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF7F3;
+    --blush:#FFE1E8;
+    --rose:#F99AAA;
+    --rose-deep:#D6607A;
+    --wine:#7A2340;
+    --ink:#4A2733;
+    --gold:#E8B86D;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;overscroll-behavior:none;}
+  body{
+    background:radial-gradient(circle at 20% 0%, #FFEFF2 0%, var(--cream) 45%, #FFF3EE 100%);
+    min-height:100vh;
+    font-family:'Quicksand',sans-serif;
+    color:var(--ink);
+  }
+  .wrap{max-width:380px;margin:0 auto;padding:32px 18px 60px;}
+
+  header{text-align:center;margin-bottom:22px;}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--rose-deep);text-transform:uppercase;}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:27px;color:var(--wine);margin:8px 0 6px;}
+  .subtitle{font-size:14px;opacity:.72;line-height:1.4;max-width:280px;margin:0 auto;}
+
+  .progress-row{display:flex;justify-content:center;gap:7px;margin:22px 0 26px;flex-wrap:wrap;}
+  .dot{
+    width:27px;height:27px;border-radius:50%;
+    border:2px dashed var(--rose);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;
+    color:var(--rose-deep);background:#fff;
+    transition:all .35s ease;
+  }
+  .dot.filled{background:var(--rose);border-style:solid;border-color:var(--rose);color:#fff;transform:scale(1.05);}
+
+  .game-card{
+    background:#fff;border-radius:22px;padding:20px 16px 18px;
+    box-shadow:0 10px 34px rgba(122,35,64,.09);
+    position:relative;
+  }
+  .instructions{font-size:13.5px;text-align:center;opacity:.78;margin:0 0 12px;line-height:1.4;}
+  .instructions b{color:var(--rose-deep);}
+  canvas{display:block;width:100%;aspect-ratio:300/460;touch-action:none;border-radius:16px;background:linear-gradient(180deg,#FFFBF9,#FFF1F4);}
+  .level-label{font-family:'JetBrains Mono',monospace;font-size:11px;text-align:center;letter-spacing:.12em;color:var(--rose-deep);margin-top:12px;}
+  .fail-msg{font-size:12.5px;text-align:center;color:#C0435C;height:16px;margin-top:6px;opacity:0;transition:opacity .25s;font-weight:600;}
+  .fail-msg.show{opacity:1;}
+  .shake{animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+  .ticket-reveal{margin-top:22px;text-align:center;}
+  .ticket-reveal.pop{animation:pop .45s ease;}
+  @keyframes pop{from{opacity:0;transform:scale(.92) translateY(12px);}to{opacity:1;transform:scale(1) translateY(0);}}
+  .reveal-heading{font-family:'Fraunces',serif;font-style:italic;font-size:15px;color:var(--rose-deep);margin-bottom:10px;}
+
+  .ticket{
+    position:relative;background:#fff;border-radius:16px;
+    padding:20px 20px 16px;text-align:left;overflow:hidden;
+    box-shadow:0 10px 28px rgba(122,35,64,.12);
+    margin-bottom:14px;
+  }
+  .ticket::before,.ticket::after{
+    content:"";position:absolute;top:44px;width:18px;height:18px;
+    background:var(--cream);border-radius:50%;
+  }
+  .ticket::before{left:-9px;}
+  .ticket::after{right:-9px;}
+  .ticket .top-row{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--rose-deep);
+    letter-spacing:.08em;padding-bottom:12px;margin-bottom:12px;
+    border-bottom:2px dashed var(--blush);
+  }
+  .ticket .vale-text{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:500;
+    font-size:16.5px;line-height:1.48;color:var(--wine);
+  }
+  .ticket .barcode{
+    margin-top:14px;height:16px;border-radius:2px;opacity:.16;
+    background:repeating-linear-gradient(90deg,var(--ink) 0 2px, transparent 2px 5px);
+  }
+
+  .next-btn{
+    display:block;width:100%;margin-top:18px;padding:14px;border:none;border-radius:14px;
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep));
+    color:#fff;font-family:'Quicksand',sans-serif;font-weight:700;font-size:14.5px;
+    letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 20px rgba(214,96,122,.35);
+  }
+  .next-btn:active{transform:scale(.98);}
+
+  .final-screen{text-align:center;}
+  .final-screen h2{font-family:'Fraunces',serif;font-weight:600;font-size:23px;color:var(--wine);margin:6px 0 4px;}
+  .final-screen .subtitle{margin-bottom:22px;}
+  .closing{font-family:'Fraunces',serif;font-style:italic;font-size:14px;color:var(--rose-deep);margin-top:8px;}
+
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Día 7 de 30 paraa nuestro diita Feliz :D</div>
+    <h1>Encuentra el caminitoo <3</h1>
+    <p class="subtitle">Un corazoncito te espera al otro lado de cada nivel mi preciosuritaaa. Arrastra con cuidado mi chiquis poque si te sales, tenesh que volver a empezar ese niveeel mi amorcito 😔</p>
+  </header>
+
+  <div class="progress-row" id="progressRow"></div>
+
+  <div class="game-card" id="gameCard">
+    <p class="instructions">Arrastra desde <b>❤️</b> hasta <b>💝</b> sin salirte del camino rosado, sin soltar el dedo mi preciosita</p>
+    <canvas id="maze"></canvas>
+    <p class="level-label" id="levelLabel">NIVEL 01 / 07</p>
+    <p class="fail-msg" id="failMsg">uy, te saliste del camino… intenta de nuevo mi bebe chiquis c:</p>
+  </div>
+
+  <div class="ticket-reveal" id="ticketReveal" hidden>
+    <p class="reveal-heading">¡lo lograste! se desbloqueó un vale ✨</p>
+    <div class="ticket" id="ticketBox">
+      <div class="top-row"><span id="ticketNum">VALE Nº 01/07</span><span>💌</span></div>
+      <div class="vale-text" id="ticketText"></div>
+      <div class="barcode"></div>
+    </div>
+    <button class="next-btn" id="nextBtn">Siguiente camino →</button>
+  </div>
+
+  <div class="final-screen" id="finalScreen" hidden>
+    <div class="eyebrow">completado</div>
+    <h2>¡Conseguiste los 7! 💗</h2>
+    <p class="subtitle">Guardaa bien estos vales mi amorcitoo, se pueden cobrar cuando tuuu quieras c:</p>
+    <div id="allTickets"></div>
+    <p class="closing">te amo infinitamente mi esposita linda 💗.</p>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const LEVELS = [
+    {rows:4, amp:56, tol:74},
+    {rows:5, amp:66, tol:68},
+    {rows:5, amp:74, tol:62},
+    {rows:6, amp:80, tol:56},
+    {rows:6, amp:86, tol:50},
+    {rows:7, amp:90, tol:46},
+    {rows:7, amp:92, tol:42},
+  ];
+  const VALES = [
+    "Vale por una noche de pijamada viendo películas de amor y yo maquilladito para ti mi princesita 🩷",
+    "Vale de un Go Maxi de pistacho 🤍",
+    "Vale por una salida romántica juntiss 💞",
+    "Vale para hacer un picnic losh dos c:",
+    "Vale para aprenderme la canción que tu quelas en piano c:",
+    "Vale por un día de solo consentirte :D",
+    "Vale por una cartica de amor c:",
+  ];
+
+  const CW = 300, CH = 460, TOPY = 40, BOTY = 420, CX = 150;
+  const GRACE_FRAMES = 8;
+
+  const canvas = document.getElementById('maze');
+  const ctx = canvas.getContext('2d');
+  const progressRow = document.getElementById('progressRow');
+  const gameCard = document.getElementById('gameCard');
+  const levelLabel = document.getElementById('levelLabel');
+  const failMsg = document.getElementById('failMsg');
+  const ticketReveal = document.getElementById('ticketReveal');
+  const ticketNum = document.getElementById('ticketNum');
+  const ticketText = document.getElementById('ticketText');
+  const nextBtn = document.getElementById('nextBtn');
+  const finalScreen = document.getElementById('finalScreen');
+  const allTickets = document.getElementById('allTickets');
+
+  let currentLevel = 0;
+  let pts = [];
+  let dragging = false;
+  let maxY = TOPY;
+  let failTimeout = null;
+  let offCount = 0;
+
+  function setupCanvasResolution(){
+    const dpr = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = CW * dpr;
+    canvas.height = CH * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  setupCanvasResolution();
+
+  for(let i=0;i<LEVELS.length;i++){
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.id = 'dot'+i;
+    d.textContent = (i+1);
+    progressRow.appendChild(d);
+  }
+
+  function buildWaypoints(levelIdx){
+    const {rows, amp} = LEVELS[levelIdx];
+    const stepY = (BOTY - TOPY) / rows;
+    const arr = [];
+    for(let i=0;i<=rows;i++){
+      const y = TOPY + i*stepY;
+      let x;
+      if(i===0 || i===rows){
+        x = CX;
+      } else {
+        const dir = i % 2 === 0 ? -1 : 1;
+        const wobble = 0.72 + 0.28 * Math.abs(Math.sin((levelIdx+2) * i * 1.6));
+        x = CX + dir * amp * wobble;
+      }
+      arr.push({x,y});
+    }
+    return arr;
+  }
+
+  function xAtY(waypoints, y){
+    if(y <= waypoints[0].y) return waypoints[0].x;
+    if(y >= waypoints[waypoints.length-1].y) return waypoints[waypoints.length-1].x;
+    for(let i=0;i<waypoints.length-1;i++){
+      const a = waypoints[i], b = waypoints[i+1];
+      if(y >= a.y && y <= b.y){
+        const t = (y - a.y) / (b.y - a.y || 1);
+        return a.x + (b.x - a.x) * t;
+      }
+    }
+    return CX;
+  }
+
+  function drawHeartGlyph(x, y, glyph, size){
+    ctx.font = size + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(glyph, x, y);
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,CW,CH);
+    const tol = LEVELS[currentLevel].tol;
+
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(249,154,170,0.22)';
+    ctx.lineWidth = tol * 2;
+    ctx.stroke();
+
+    ctx.setLineDash([6,7]);
+    ctx.strokeStyle = '#F2B9C4';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    drawTrail();
+
+    drawHeartGlyph(pts[0].x, pts[0].y, '❤️', 20);
+    drawHeartGlyph(pts[pts.length-1].x, pts[pts.length-1].y, '💝', 24);
+  }
+
+  function drawTrail(){
+    if(maxY <= TOPY + 1) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for(let i=1;i<pts.length;i++){
+      if(pts[i].y <= maxY){
+        ctx.lineTo(pts[i].x, pts[i].y);
+      } else {
+        ctx.lineTo(xAtY(pts, maxY), maxY);
+        break;
+      }
+    }
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#F99AAA';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+  }
+
+  function startLevel(idx){
+    currentLevel = idx;
+    pts = buildWaypoints(idx);
+    maxY = TOPY;
+    dragging = false;
+    offCount = 0;
+    ticketReveal.hidden = true;
+    gameCard.hidden = false;
+    levelLabel.textContent = 'NIVEL ' + String(idx+1).padStart(2,'0') + ' / 07';
+    draw();
+  }
+
+  function getCanvasCoords(clientX, clientY){
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = CW / rect.width;
+    const scaleY = CH / rect.height;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  function showFail(){
+    gameCard.classList.remove('shake');
+    void gameCard.offsetWidth;
+    gameCard.classList.add('shake');
+    failMsg.classList.add('show');
+    clearTimeout(failTimeout);
+    failTimeout = setTimeout(()=> failMsg.classList.remove('show'), 1500);
+    maxY = TOPY;
+    offCount = 0;
+    draw();
+  }
+
+  function levelComplete(){
+    document.getElementById('dot'+currentLevel).classList.add('filled');
+    ticketNum.textContent = 'VALE Nº ' + String(currentLevel+1).padStart(2,'0') + '/07';
+    ticketText.textContent = VALES[currentLevel];
+    nextBtn.textContent = currentLevel < LEVELS.length - 1 ? 'Siguiente camino →' : 'Ver todos mis vales →';
+    gameCard.hidden = true;
+    ticketReveal.hidden = false;
+    ticketReveal.classList.remove('pop');
+    void ticketReveal.offsetWidth;
+    ticketReveal.classList.add('pop');
+  }
+
+  function showFinal(){
+    ticketReveal.hidden = true;
+    finalScreen.hidden = false;
+    allTickets.innerHTML = '';
+    VALES.forEach((text, i) => {
+      const t = document.createElement('div');
+      t.className = 'ticket';
+      t.innerHTML = '<div class="top-row"><span>VALE Nº ' + String(i+1).padStart(2,'0') + '/07</span><span>💌</span></div>' +
+                     '<div class="vale-text">' + text + '</div>' +
+                     '<div class="barcode"></div>';
+      allTickets.appendChild(t);
+    });
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if(currentLevel < LEVELS.length - 1){
+      startLevel(currentLevel + 1);
+    } else {
+      showFinal();
+    }
+  });
+
+  function onDown(clientX, clientY){
+    const {x,y} = getCanvasCoords(clientX, clientY);
+    const dx = x - pts[0].x, dy = y - pts[0].y;
+    if(Math.sqrt(dx*dx + dy*dy) <= 55){
+      dragging = true;
+      maxY = TOPY;
+      offCount = 0;
+      failMsg.classList.remove('show');
+      draw();
+    }
+  }
+
+  function onMove(clientX, clientY){
+    if(!dragging) return;
+    const {x,y} = getCanvasCoords(clientX, clientY);
+    const targetY = Math.min(Math.max(y, TOPY), BOTY);
+    const expectedX = xAtY(pts, targetY);
+    const tol = LEVELS[currentLevel].tol;
+    const dist = Math.abs(x - expectedX);
+
+    if(dist > tol){
+      offCount++;
+      if(offCount > GRACE_FRAMES){
+        dragging = false;
+        showFail();
+      }
+      return;
+    }
+    offCount = 0;
+    if(targetY > maxY) maxY = targetY;
+    draw();
+    if(maxY >= BOTY - 8){
+      dragging = false;
+      levelComplete();
+    }
+  }
+
+  function onUp(){
+    if(dragging){
+      dragging = false;
+      if(maxY < BOTY - 8) showFail();
+    }
+  }
+
+  canvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => { if(dragging) onMove(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', onUp);
+
+  canvas.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    onDown(t.clientX, t.clientY);
+  }, {passive:true});
+  canvas.addEventListener('touchmove', e => {
+    if(dragging) e.preventDefault();
+    const t = e.touches[0];
+    onMove(t.clientX, t.clientY);
+  }, {passive:false});
+  canvas.addEventListener('touchend', onUp);
+  canvas.addEventListener('touchcancel', onUp);
+
+  window.addEventListener('resize', () => { setupCanvasResolution(); draw(); });
+
+  startLevel(0);
+})();
+</script>
+</body>
+</html>
